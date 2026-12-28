@@ -30,18 +30,19 @@ SQL NULL maps to `null`. A handler error produces an empty 500 response.
 
 ## Build
 
-Tested with Zig 0.17.1. Set `SDK` to this checkout and `SUPPLEMENT_ROOT` to
-the article's `supplement` directory. From a directory containing `main.zig`:
+Tested with Zig 0.17.1. Set `SDK` to this checkout and `P3` to the `p3`
+directory in [sdk-rust](https://github.com/wasselteam/sdk-rust/tree/article/p3).
+With `wasm-tools` on PATH and Rust's `wasm32-unknown-unknown` target installed,
+run from the directory containing `main.zig`:
 
 ```sh
-export PATH="$SUPPLEMENT_ROOT/.tools/bin:$PATH"
 zig build-exe -target wasm32-freestanding -O ReleaseSmall -fno-entry \
     --export-memory -rdynamic --dep wassel -Mroot=main.zig \
     -Mwassel="$SDK/src/wassel.zig" -femit-bin=core.wasm
-wasm-tools component embed --world guest "$SUPPLEMENT_ROOT/wit" core.wasm -o embedded.wasm
+wasm-tools component embed --world guest "$P3/guest-wit" core.wasm -o embedded.wasm
 wasm-tools component new embedded.wasm -o guest.wasm
 wasm-tools component wit guest.wasm
-"$SUPPLEMENT_ROOT/link.sh" guest.wasm app.wasm
+"$P3/link.sh" guest.wasm app.wasm
 ```
 
 The canonical ABI bindings are handwritten. Keep the import/export names
